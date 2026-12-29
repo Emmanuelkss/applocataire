@@ -58,3 +58,12 @@ const NOT_EMERGENCY = /\b(couvre feu|feu vert)\b/g;
 export function isEmergency(body: string): boolean {
   return EMERGENCY.test(normalizeText(body).replace(NOT_EMERGENCY, " "));
 }
+
+/** 0 = nouveau problème, 1..n = demande proposée, -1 = « existant ». */
+export function parseChoice(body: string): number | null {
+  const text = normalizeText(body);
+  if (/^\d$/.test(text)) return Number(text);
+  if (/^(un )?nouveau( probleme)?$/.test(text)) return 0;
+  if (/^(probleme )?existant$/.test(text)) return -1;
+  return null;
+}
