@@ -45,3 +45,16 @@ export function parseKeyword(body: string, optOutType?: string): Keyword {
   if (OPT_IN.has(text)) return { kind: "opt_in" };
   return { kind: "message" };
 }
+
+const EMERGENCY =
+  /\b(feu|feux|incendies?|flammes?|fumee|gaz|dangers?|dangereu(x|se|ses)|explosions?|explose|monoxyde|electrocut\w*|fire|smoke|gas|dangerous|carbon monoxide)\b/;
+/** Expressions courantes qui contiennent « feu » sans évoquer un incendie. */
+const NOT_EMERGENCY = /\b(couvre feu|feu vert)\b/g;
+
+/**
+ * Volontairement large : un faux positif envoie un rappel du 911, un faux
+ * négatif peut coûter beaucoup plus cher.
+ */
+export function isEmergency(body: string): boolean {
+  return EMERGENCY.test(normalizeText(body).replace(NOT_EMERGENCY, " "));
+}
