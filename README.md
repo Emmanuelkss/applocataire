@@ -28,14 +28,15 @@ fonctionne sans remplir `.env.local`.
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
 ## État actuel
 
-`main` contient seulement la base commune : projet Next.js, clients Supabase
-(`src/lib/supabase/`), exemple de variables d'environnement et CI. Le schéma, le
-webhook Twilio, les écrans et le simulateur arrivent par les branches d'équipe.
+Le backend est en place : schéma et RLS ([supabase/README.md](supabase/README.md)),
+webhook Twilio et routes API ([docs/contrats.md](docs/contrats.md)). Les écrans et
+le simulateur arrivent par les branches d'équipe.
 
 | Personne | Branche | Périmètre |
 | --- | --- | --- |
