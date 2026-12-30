@@ -1,0 +1,131 @@
+"use client";
+
+import { useState, type SubmitEvent } from "react";
+import ChampPhoto from "./champ-photo";
+
+const styleChamp =
+  "rounded-lg border border-foreground/30 bg-background px-3 py-2 text-base [&:user-invalid]:border-red-500";
+
+type Message = {
+  auteur: "locataire" | "systeme";
+  texte: string;
+  photo?: string;
+};
+
+const reponseSimulee =
+  "Merci, votre message a bien été reçu. (Réponse simulée)";
+
+export default function Conversation() {
+  const [texte, setTexte] = useState("");
+  const [erreur, setErreur] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
+
+  function envoyer(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (texte.trim() === "") {
+      setErreur("Écris un message avant d'envoyer.");
+      return;
+    }
+
+    const fichier = new FormData(event.currentTarget).get("photo");
+    const photo =
+      fichier instanceof File && fichier.size > 0
+        ? URL.createObjectURL(fichier)
+        : undefined;
+
+    setMessages([
+      ...messages,
+      { auteur: "locataire", texte: texte.trim(), photo },
+      { auteur: "systeme", texte: reponseSimulee },
+    ]);
+    setTexte("");
+    setErreur("");
+  }
+
+  return (
+    <>
+      <form
+        onSubmit={envoyer}
+        className="flex flex-col gap-5 rounded-2xl border border-foreground/15 bg-foreground/5 p-6 shadow-lg"
+      >
+        <label className="flex flex-col gap-1">
+          Numéro du locataire
+          <input
+            type="tel"
+            name="expediteur"
+            placeholder="+15145550101"
+            required
+            pattern="(\+1[ \-]?)?[0-9]([ \-]?[0-9]){9}|\+[2-9]([ \-]?[0-9]){7,14}"
+            title="Écris + et l'indicatif du pays, par exemple +1 514-555-0101 ou +33 6 12 34 56 78"
+            className={styleChamp}
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          Numéro du propriétaire
+          <input
+            type="tel"
+            name="proprietaire"
+            placeholder="+15145550100"
+            required
+            pattern="(\+1[ \-]?)?[0-9]([ \-]?[0-9]){9}|\+[2-9]([ \-]?[0-9]){7,14}"
+            title="Écris + et l'indicatif du pays, par exemple +1 514-555-0101 ou +33 6 12 34 56 78"
+            className={styleChamp}
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          Message
+          <textarea
+            name="message"
+            rows={4}
+            placeholder="Bonjour, le robinet de la cuisine coule."
+            value={texte}
+            onChange={(event) => setTexte(event.target.value)}
+            className={styleChamp}
+          />
+        </label>
+
+        {erreur && (
+          <p role="alert" className="text-sm text-red-500">
+            {erreur}
+          </p>
+        )}
+
+        <ChampPhoto key={messages.length} className={styleChamp} />
+
+        <button
+          type="submit"
+          className="cursor-pointer rounded-lg bg-foreground px-4 py-3 font-medium text-background"
+        >
+          Envoyer
+        </button>
+      </form>
+
+      <section aria-label="Conversation" className="flex flex-col gap-3">
+        {messages.map((message, index) => (
+          <p
+            key={index}
+            className={`max-w-[80%] whitespace-pre-wrap wrap-break-word rounded-2xl px-4 py-2 ${
+              message.auteur === "locataire"
+                ? "self-end bg-foreground text-background"
+                : "self-start border border-foreground/15 bg-foreground/10"
+            }`}
+          >
+            {message.photo && (
+              <span
+                role="img"
+                aria-label="Photo envoyée"
+                className="mb-2 block h-40 w-56 max-w-full rounded-lg bg-cover bg-center"
+                style={{ backgroundImage: `url("${message.photo}")` }}
+              />
+            )}
+
+            {message.texte}
+          </p>
+        ))}
+      </section>
+    </>
+  );
+}
