@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
+import ChampPhoto from "./champ-photo";
 
 const styleChamp =
-  "rounded-lg border border-foreground/30 bg-background px-3 py-2 text-base";
+  "rounded-lg border border-foreground/30 bg-background px-3 py-2 text-base [&:user-invalid]:border-red-500";
 
 export default function SimulateurPage() {
   if (process.env.NODE_ENV !== "development") {
@@ -15,14 +16,16 @@ export default function SimulateurPage() {
         Outil de développement. Aucun SMS n&apos;est envoyé.
       </p>
 
-      <form className="flex flex-col gap-4">
+      <form className="flex flex-col gap-5 rounded-2xl border border-foreground/15 bg-foreground/5 p-6 shadow-lg">
         <label className="flex flex-col gap-1">
-          Numéro de l’expéditeur
+          Numéro du locataire
           < input
             type="tel"
             name="expediteur"
             placeholder="+15145550101"
             required
+            pattern="\+1[0-9]{10}"
+            title="Écris +1 suivi de 10 chiffres, par exemple +15145550101"
             className={styleChamp}
           />
         </label>
@@ -34,6 +37,8 @@ export default function SimulateurPage() {
             name="proprietaire"
             placeholder="+15145550100"
             required
+            pattern="\+1[0-9]{10}"
+            title="Écris +1 suivi de 10 chiffres, par exemple +15145550101"
             className={styleChamp}
           />
         </label>
@@ -48,15 +53,7 @@ export default function SimulateurPage() {
           />
         </label>
 
-        <label className="flex flex-col gap-1">
-          Photo (facultative)
-          < input
-            type="file"
-            name="photo"
-            accept="image/*"
-            className={styleChamp}
-          />
-        </label>
+        <ChampPhoto className={styleChamp} />
 
         <button
           type="submit"
