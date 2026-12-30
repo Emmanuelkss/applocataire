@@ -2,6 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import ChampPhoto from "./champ-photo";
+import { numeroProprietaire, scenarios, type Scenario } from "./scenarios";
 
 const styleChamp =
   "rounded-lg border border-foreground/30 bg-background px-3 py-2 text-base [&:user-invalid]:border-red-500";
@@ -16,9 +17,18 @@ const reponseSimulee =
   "Merci, votre message a bien été reçu. (Réponse simulée)";
 
 export default function Conversation() {
+  const [locataire, setLocataire] = useState("");
+  const [proprietaire, setProprietaire] = useState("");
   const [texte, setTexte] = useState("");
   const [erreur, setErreur] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+
+  function choisirScenario(scenario: Scenario) {
+    setLocataire(scenario.locataire);
+    setProprietaire(numeroProprietaire);
+    setTexte(scenario.texte);
+    setErreur("");
+  }
 
   function envoyer(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,6 +55,19 @@ export default function Conversation() {
 
   return (
     <>
+      <div className="flex flex-wrap gap-2">
+        {scenarios.map((scenarios) => (
+          <button
+            key={scenarios.nom}
+            type="button"
+            onClick={() => choisirScenario(scenarios)}
+            className="cursor-pointer rounded-full border border-foreground/30 px-3 py-1 text-sm hover:bg-foreground/10"
+          >
+            {scenarios.nom}
+          </button>
+        ))}
+      </div>
+
       <form
         onSubmit={envoyer}
         className="flex flex-col gap-5 rounded-2xl border border-foreground/15 bg-foreground/5 p-6 shadow-lg"
@@ -54,6 +77,8 @@ export default function Conversation() {
           <input
             type="tel"
             name="expediteur"
+            value={locataire}
+            onChange={(event) => setLocataire(event.target.value)}
             placeholder="+15145550101"
             required
             pattern="(\+1[ \-]?)?[0-9]([ \-]?[0-9]){9}|\+[2-9]([ \-]?[0-9]){7,14}"
@@ -67,6 +92,8 @@ export default function Conversation() {
           <input
             type="tel"
             name="proprietaire"
+            value={proprietaire}
+            onChange={(event) => setProprietaire(event.target.value)}
             placeholder="+15145550100"
             required
             pattern="(\+1[ \-]?)?[0-9]([ \-]?[0-9]){9}|\+[2-9]([ \-]?[0-9]){7,14}"
