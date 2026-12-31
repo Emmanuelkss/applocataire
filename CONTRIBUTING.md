@@ -13,15 +13,15 @@
 ```bash
 git clone https://github.com/Emmanuelkss/applocataire.git
 cd applocataire
-git switch backend/retro   # ou frontend/composure, integration/bryan
+git switch backend/retro   # ou frontend/composure, integration/brayan
 npm install
 ```
 
 ## Ordre des fusions
 
-1. `backend/retro` : Composure et Bryan relisent le schéma et les contrats.
+1. `backend/retro` : Composure et Brayan relisent le schéma et les contrats.
 2. `frontend/composure` : Retro relit les écrans et vérifie le build.
-3. `integration/bryan` : Retro vérifie le simulateur, les données et la
+3. `integration/brayan` : Retro vérifie le simulateur, les données et la
    documentation.
 
 Retro décide de l'intégration et fusionne les PR. Après chaque fusion, mettre à

@@ -36,8 +36,7 @@ le lien de confirmation n'ouvre pas la session.
 ## Simulateur
 
 Le bandeau « Simulation » apparaît quand `SMS_MODE=simulation`. Son lien vers
-`/simulateur` s'affiche seulement avec `npm run dev`, comme la page elle-même. Il
-répond 404 tant que `integration/brayan` n'est pas fusionnée.
+`/simulateur` s'affiche seulement avec `npm run dev`, comme la page elle-même.
 
 ## Limites
 

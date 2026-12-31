@@ -13,7 +13,7 @@
 ```bash
 npx supabase login
 npx supabase link --project-ref <référence du projet>
-npx supabase db push
+npx supabase db push --remote
 ```
 
 Une migration fusionnée ne se modifie plus : ajouter un nouveau fichier.

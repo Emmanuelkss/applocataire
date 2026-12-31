@@ -1,6 +1,6 @@
 # Contrats du backend
 
-Référence pour le frontend (Composure) et l'intégration (Bryan). Les types
+Référence pour le frontend (Composure) et l'intégration (Brayan). Les types
 TypeScript des tables sont dans `src/lib/supabase/database.types.ts`, et le schéma
 complet dans `supabase/migrations/`.
 
