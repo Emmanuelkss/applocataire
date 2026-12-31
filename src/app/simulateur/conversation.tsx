@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
+import { envoyerSms } from "./actions";
 import ChampPhoto from "./champ-photo";
 import { numeroProprietaire, scenarios, type Scenario } from "./scenarios";
 
@@ -13,8 +14,7 @@ type Message = {
   photo?: string;
 };
 
-const reponseSimulee =
-  "Merci, votre message a bien été reçu. (Réponse simulée)";
+const aucuneReponse = "(Aucune réponse envoyée)";
 
 export default function Conversation() {
   const [locataire, setLocataire] = useState("");
@@ -22,6 +22,7 @@ export default function Conversation() {
   const [texte, setTexte] = useState("");
   const [erreur, setErreur] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [enCours, setEnCours] = useState(false);
 
   function choisirScenario(scenario: Scenario) {
     setLocataire(scenario.locataire);
@@ -30,8 +31,9 @@ export default function Conversation() {
     setErreur("");
   }
 
-  function envoyer(event: SubmitEvent<HTMLFormElement>) {
+  async function envoyer(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (enCours) return;
 
     if (texte.trim() === "") {
       setErreur("Écris un message avant d'envoyer.");
@@ -39,18 +41,32 @@ export default function Conversation() {
     }
 
     const fichier = new FormData(event.currentTarget).get("photo");
-    const photo =
-      fichier instanceof File && fichier.size > 0
-        ? URL.createObjectURL(fichier)
-        : undefined;
 
-    setMessages([
-      ...messages,
-      { auteur: "locataire", texte: texte.trim(), photo },
-      { auteur: "systeme", texte: reponseSimulee },
-    ]);
-    setTexte("");
     setErreur("");
+    setEnCours(true);
+    try {
+      const resultat = await envoyerSms(locataire, proprietaire, texte.trim());
+      if ("erreur" in resultat) {
+        setErreur(resultat.erreur);
+        return;
+      }
+
+      const photo =
+        fichier instanceof File && fichier.size > 0
+          ? URL.createObjectURL(fichier)
+          : undefined;
+
+      setMessages([
+        ...messages,
+        { auteur: "locataire", texte: texte.trim(), photo },
+        { auteur: "systeme", texte: resultat.reponse ?? aucuneReponse },
+      ]);
+      setTexte("");
+    } catch {
+      setErreur("L'application ne répond pas. Vérifie le terminal.");
+    } finally {
+      setEnCours(false);
+    }
   }
 
   return (
@@ -124,9 +140,10 @@ export default function Conversation() {
 
         <button
           type="submit"
-          className="cursor-pointer rounded-lg bg-foreground px-4 py-3 font-medium text-background"
+          disabled={enCours}
+          className="cursor-pointer rounded-lg bg-foreground px-4 py-3 font-medium text-background disabled:cursor-wait disabled:opacity-50"
         >
-          Envoyer
+          {enCours ? "Envoi…" : "Envoyer"}
         </button>
       </form>
 
