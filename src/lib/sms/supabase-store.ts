@@ -19,10 +19,8 @@ export function createSupabaseStore(db: AdminClient): SmsStore {
   }
 
   return {
-    async processInbound({ p_choice, ...args }) {
-      const result = check(
-        await db.rpc("process_inbound_sms", { ...args, p_choice: p_choice ?? undefined }),
-      );
+    async processInbound(args) {
+      const result = check(await db.rpc("process_inbound_sms", args));
       return result as unknown as InboundResult;
     },
 

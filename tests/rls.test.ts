@@ -47,7 +47,7 @@ describe("isolation entre propriétaires", () => {
     );
     expect(rows.every((row) => row.secured)).toBe(true);
     expect(rows.map((row) => row.name).sort()).toEqual(
-      [...OWNED_TABLES, "owners", "inbound_sms_log", "tenant_dialogs"].sort(),
+      [...OWNED_TABLES, "owners", "inbound_sms_log"].sort(),
     );
   });
 
@@ -62,8 +62,8 @@ describe("isolation entre propriétaires", () => {
     expect(await asA("select id from owners")).toEqual([{ id: OWNER_A }]);
   });
 
-  it.each(["inbound_sms_log", "tenant_dialogs"])("%s : réservée au serveur", async (table) => {
-    await expect(asA(`select * from ${table}`)).rejects.toThrow("permission denied");
+  it("inbound_sms_log : réservée au serveur", async () => {
+    await expect(asA("select * from inbound_sms_log")).rejects.toThrow("permission denied");
   });
 
   it("ne modifie ni ne supprime les lignes d'un autre", async () => {

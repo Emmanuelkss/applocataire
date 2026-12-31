@@ -441,41 +441,6 @@ export type Database = {
           },
         ]
       }
-      tenant_dialogs: {
-        Row: {
-          created_at: string
-          options: string[]
-          owner_id: string
-          tenant_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          options: string[]
-          owner_id: string
-          tenant_id: string
-        }
-        Update: {
-          created_at?: string
-          options?: string[]
-          owner_id?: string
-          tenant_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tenant_dialogs_owner_id_fkey"
-            columns: ["owner_id"]
-            referencedRelation: "owners"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tenant_dialogs_owner_id_tenant_id_fkey"
-            columns: ["owner_id", "tenant_id"]
-            referencedRelation: "tenants"
-            referencedColumns: ["owner_id", "id"]
-          },
-        ]
-      }
       tenants: {
         Row: {
           active: boolean
@@ -616,10 +581,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      assign_pending_messages: {
-        Args: { p_request_id?: string; p_tenant_id: string }
-        Returns: string
-      }
       classify_message: {
         Args: {
           p_request_id?: string

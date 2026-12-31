@@ -29,14 +29,6 @@ export function buildReply(result: InboundResult, isEmergency: boolean): string 
       return `Demande reçue : « ${result.request_title} ». Votre propriétaire est avisé. Répondez ARRET pour ne plus recevoir de textos.`;
     case "message_ajoute":
       return `Message ajouté à la demande « ${result.request_title} ». Votre propriétaire est avisé.`;
-    case "precision_demandee": {
-      const options = (result.options ?? []).map((title, i) => `${i + 1} : ${title}`);
-      return [
-        "Votre message concerne-t-il un problème déjà signalé? Répondez par un chiffre.",
-        ...options,
-        "0 : Nouveau problème",
-      ].join("\n");
-    }
     default:
       return null;
   }
@@ -53,7 +45,6 @@ export function buildNotification(
   const label: Record<NotificationKind, string> = {
     nouvelle_demande: `Nouvelle demande${title}`,
     nouveau_message: `Nouveau message${title}`,
-    a_preciser: "Un locataire a écrit sans préciser le problème concerné",
     a_classer: "Message d'un numéro inconnu à classer",
     urgence: `URGENCE possible${title || ", numéro inconnu"}`,
   };

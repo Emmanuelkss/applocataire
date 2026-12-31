@@ -1,6 +1,6 @@
 import type { InboundResult, InboundSms, SmsDeps } from "./ports";
 import { buildNotification, buildReply, OPT_OUT_CONFIRMATION } from "./replies";
-import { isEmergency, parseChoice, parseKeyword } from "./text";
+import { isEmergency, parseKeyword } from "./text";
 
 const EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -33,7 +33,6 @@ export async function handleInboundSms(
     p_media: sms.media,
     p_kind: keyword.kind,
     p_is_emergency: emergency,
-    p_choice: sms.media.length === 0 ? parseChoice(sms.body) : null,
   });
 
   if (result.outcome === "desinscription") {
