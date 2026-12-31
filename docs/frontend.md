@@ -39,12 +39,6 @@ Le bandeau « Simulation » apparaît quand `SMS_MODE=simulation`. Son lien vers
 `/simulateur` s'affiche seulement avec `npm run dev`, comme la page elle-même. Il
 répond 404 tant que `integration/brayan` n'est pas fusionnée.
 
-## À régler côté backend
-
-- `createSmsDeps()` exige `TWILIO_ACCOUNT_SID` et `TWILIO_AUTH_TOKEN` même en
-  simulation, dès que `media` n'est pas fourni. Répondre à un locataire donne alors
-  une erreur 500. En attendant, mettre deux valeurs factices dans `.env.local`.
-
 ## Limites
 
 - Montants en dollars canadiens. La devise est la constante `CURRENCY` de
