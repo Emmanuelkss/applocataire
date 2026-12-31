@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toE164 } from "../src/lib/sms/phone";
-import { isEmergency, parseChoice, parseKeyword } from "../src/lib/sms/text";
+import { isEmergency, parseKeyword } from "../src/lib/sms/text";
 
 describe("mots-clés", () => {
   it.each(["STOP", " stop. ", "Unsubscribe"])("%s : désinscription gérée par Twilio", (body) => {
@@ -23,12 +23,6 @@ describe("urgence", () => {
     "pas d'urgence : %s",
     (body) => expect(isEmergency(body)).toBe(false),
   );
-});
-
-it("lit les réponses à la question", () => {
-  expect(["0", "2.", "Nouveau problème", "existant", "12", "le 2e robinet"].map(parseChoice)).toEqual([
-    0, 2, 0, -1, null, null,
-  ]);
 });
 
 it("convertit les numéros en E.164", () => {

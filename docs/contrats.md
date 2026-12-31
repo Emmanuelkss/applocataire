@@ -31,7 +31,7 @@ complet dans `supabase/migrations/`.
 | `sms_opt_outs` | Numéros désinscrits | Lire |
 | `owner_notifications` | Textos envoyés au propriétaire | Lire |
 
-`inbound_sms_log` et `tenant_dialogs` sont réservées au serveur.
+`inbound_sms_log` est réservée au serveur.
 
 ### Valeurs
 
@@ -62,9 +62,9 @@ téléphone l'a reçu.
   logement. Sans demande, fournir `building_id`.
 - **Export CSV** : lire `receipts` avec `buildings(name)` et `requests(title)`,
   filtrer sur `spent_on` et `building_id`.
-- **Messages à préciser** : un message entrant dont `request_id` est `null` attend
-  que le locataire précise le problème. Les afficher dans « À classer » pour que le
-  propriétaire puisse trancher.
+- **Messages d'un locataire** : ils sont toujours rattachés à une demande. Aucune
+  question n'est posée au locataire, donc un second problème signalé pendant
+  qu'une demande est ouverte arrive dans cette même demande.
 
 ## Fonctions SQL
 
@@ -75,7 +75,6 @@ absente ou appartenant à un autre donne une erreur HTTP 404.
 | --- | --- |
 | `classify_message(p_unclassified_id, p_tenant_id, p_request_id?)` | Rattache un message à classer. Sans demande, en crée une. Retourne l'identifiant de la demande. |
 | `dismiss_message(p_unclassified_id)` | Retire le message de la liste sans le classer. |
-| `assign_pending_messages(p_tenant_id, p_request_id?)` | Rattache les messages à préciser d'un locataire. Sans demande, en crée une. |
 
 Pour un nouveau numéro, créer d'abord le locataire, puis appeler
 `classify_message`.
@@ -131,10 +130,9 @@ locataire actif de ce propriétaire.
 | --- | --- | --- |
 | `MessageSid` déjà traité | Rien | Aucune |
 | Locataire sans demande ouverte | Nouvelle demande | Accusé de réception |
-| Locataire avec demande ouverte | Message à préciser | Question : 1 à 5 pour une demande existante, 0 pour un nouveau problème |
-| Réponse à la question | Message rattaché ou nouvelle demande | Confirmation |
+| Locataire avec demande ouverte | Message ajouté à la demande ouverte la plus récente | Confirmation |
 | Numéro inconnu | « À classer » | Avis, une fois par 24 h |
-| Feu, gaz, danger, fumée, etc. | Demande urgente, sans question | Appeler le 911 |
+| Feu, gaz, danger, fumée, etc. | Demande urgente | Appeler le 911 |
 | STOP | Désinscription | Aucune : Twilio répond |
 | ARRET | Désinscription | Une confirmation |
 | START | Réinscription | Aucune : Twilio répond |
