@@ -25,7 +25,6 @@ export type InboundOutcome =
   | "a_classer"
   | "nouvelle_demande"
   | "message_ajoute"
-  | "precision_demandee"
   | "urgence";
 
 /** Résultat de la fonction SQL process_inbound_sms. */
@@ -37,7 +36,6 @@ export type InboundResult = {
   request_title?: string | null;
   opted_out?: boolean;
   first_contact?: boolean | null;
-  options?: string[] | null;
 };
 
 export type ProcessInboundArgs = {
@@ -48,7 +46,6 @@ export type ProcessInboundArgs = {
   p_media: InboundMedia[];
   p_kind: "message" | "opt_out" | "opt_in";
   p_is_emergency: boolean;
-  p_choice: number | null;
 };
 
 export type PendingAttachment = {
@@ -62,7 +59,6 @@ export type PendingAttachment = {
 export type NotificationKind =
   | "nouvelle_demande"
   | "nouveau_message"
-  | "a_preciser"
   | "a_classer"
   | "urgence";
 

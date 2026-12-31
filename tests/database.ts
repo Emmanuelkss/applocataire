@@ -17,14 +17,18 @@ export const PHONE = {
   unknown: "+15145550199",
 };
 
-/** PostgreSQL embarqué avec les vraies migrations du dépôt. */
-export async function createDatabase(): Promise<PGlite> {
+/** PostgreSQL embarqué avec les vraies migrations du dépôt, ou une partie. */
+export async function createDatabase(isIncluded: (file: string) => boolean = () => true): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(readFileSync(join(ROOT, "tests/supabase-stub.sql"), "utf8"));
   for (const file of readdirSync(MIGRATIONS).filter((name) => name.endsWith(".sql")).sort()) {
-    await db.exec(readFileSync(join(MIGRATIONS, file), "utf8"));
+    if (isIncluded(file)) await applyMigration(db, file);
   }
   return db;
+}
+
+export async function applyMigration(db: PGlite, file: string): Promise<void> {
+  await db.exec(readFileSync(join(MIGRATIONS, file), "utf8"));
 }
 
 export type Seed = Record<"A" | "B", { building: string; unit: string; tenant: string }>;

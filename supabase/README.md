@@ -6,6 +6,7 @@
 | `..._rls.sql` | Droits et politiques RLS |
 | `..._functions.sql` | Traitement des SMS et classement |
 | `..._storage.sql` | Buckets privés et leurs politiques |
+| `..._sms_sans_question.sql` | Retrait de la question posée au locataire |
 
 ## Appliquer
 

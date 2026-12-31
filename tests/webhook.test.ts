@@ -149,46 +149,34 @@ describe("demande déjà ouverte", () => {
     await receive();
   });
 
-  it("demande de préciser, puis ajoute au problème existant", async () => {
-    const question = await receive({ Body: "C'est pire ce matin" });
-    expect(question.reply).toContain("1 : Le robinet coule");
-    expect(question.reply).toContain("0 : Nouveau problème");
-    expect(await rows("select * from messages where request_id is null")).toHaveLength(2);
+  it("ajoute le message à la demande la plus récente, sans question", async () => {
+    const [first] = await rows<{ id: string }>("select id from requests");
+    await db.query(
+      `insert into requests (owner_id, tenant_id, unit_id, title) values ($1, $2, $3, 'La porte')`,
+      [OWNER_A, data.A.tenant, data.A.unit],
+    );
+    const { reply } = await receive({ Body: "C'est pire ce matin" });
+    expect(reply).toBe("Message ajouté à la demande « La porte ». Votre propriétaire est avisé.");
+    expect(send.mock.lastCall![0].body).toContain("Nouveau message : La porte");
 
-    const answer = await receive({ Body: "1" });
-    expect(answer.reply).toContain("Message ajouté");
-    expect(await rows("select * from requests")).toHaveLength(1);
+    // La plus récente est réglée : le message suivant va à celle encore ouverte.
+    await db.exec("update requests set status = 'regle' where title = 'La porte'");
+    await receive({ Body: "Allo?" });
+    expect(await rows("select request_id from messages where body = 'Allo?'")).toEqual([
+      { request_id: first.id },
+    ]);
+    expect(await rows("select * from requests")).toHaveLength(2);
     expect(await rows("select * from messages where request_id is null")).toHaveLength(0);
   });
 
-  it("crée une demande à partir du message en attente", async () => {
-    await receive({ Body: "La porte ne ferme plus" });
-    const answer = await receive({ Body: "Nouveau" });
-    expect(answer.reply).toContain("« La porte ne ferme plus »");
-    expect(await rows("select title from requests order by created_at")).toEqual([
-      { title: "Le robinet coule" },
-      { title: "La porte ne ferme plus" },
-    ]);
-  });
-
-  it("repose la question si le choix n'existe pas", async () => {
-    await receive({ Body: "La porte ne ferme plus" });
-    expect((await receive({ Body: "7" })).reply).toContain("Répondez par un chiffre");
-    expect(await rows("select * from requests")).toHaveLength(1);
+  it("traite un chiffre comme un message ordinaire", async () => {
+    expect((await receive({ Body: "0" })).reply).toContain("Message ajouté");
+    expect(await rows("select title from requests")).toEqual([{ title: "Le robinet coule" }]);
   });
 
   it("crée directement une demande si la précédente est réglée", async () => {
     await db.exec("update requests set status = 'regle'");
     expect((await receive({ Body: "La porte ne ferme plus" })).reply).toContain("Demande reçue");
-  });
-
-  it("laisse le propriétaire trancher si le locataire ne répond pas", async () => {
-    await receive({ Body: "La porte ne ferme plus" });
-    const sql = "select assign_pending_messages($1) as id";
-    await expect(queryAs(db, "authenticated", OWNER_B, sql, [data.A.tenant])).rejects.toThrow();
-    await queryAs(db, "authenticated", OWNER_A, sql, [data.A.tenant]);
-    expect(await rows("select * from requests")).toHaveLength(2);
-    expect(await rows("select * from tenant_dialogs")).toHaveLength(0);
   });
 });
 

@@ -19,8 +19,8 @@ export function createPgliteStore(db: PGlite): SmsStore & { files: Map<string, U
     files,
     async processInbound(a) {
       const [row] = await query<{ result: InboundResult }>(
-        "select process_inbound_sms($1, $2, $3, $4, $5, $6, $7, $8) as result",
-        [a.p_message_sid, a.p_from, a.p_to, a.p_body, JSON.stringify(a.p_media), a.p_kind, a.p_is_emergency, a.p_choice],
+        "select process_inbound_sms($1, $2, $3, $4, $5, $6, $7) as result",
+        [a.p_message_sid, a.p_from, a.p_to, a.p_body, JSON.stringify(a.p_media), a.p_kind, a.p_is_emergency],
       );
       return row.result;
     },
