@@ -5,6 +5,7 @@ import { saveReceipt } from "@/app/actions/receipts";
 import { parseAmount, toDecimal } from "@/lib/format";
 import { CATEGORIES } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/client";
+import { newUuid } from "@/lib/uuid";
 import { Field, Form, Select, type ActionState } from "./form";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -63,7 +64,7 @@ export function ReceiptForm({
       const contentType = TYPES[extension];
       if (!contentType) return { error: "Choisissez une photo ou un PDF.", field: "photo" };
       if (file.size > MAX_BYTES) return { error: "Ce fichier dépasse 10 Mo.", field: "photo" };
-      path = `${ownerId}/${crypto.randomUUID()}.${extension}`;
+      path = `${ownerId}/${newUuid()}.${extension}`;
       const { error } = await storage.upload(path, file, { contentType });
       if (error) return { error: "Le fichier n’a pas pu être envoyé. Réessayez.", field: "photo" };
     }

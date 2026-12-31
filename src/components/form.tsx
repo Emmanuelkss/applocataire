@@ -6,6 +6,7 @@ import {
   use,
   useId,
   useState,
+  useSyncExternalStore,
   useTransition,
   type ComponentProps,
   type ReactNode,
@@ -21,9 +22,19 @@ type Action = (data: FormData) => Promise<ActionState>;
 const NETWORK_ERROR = "La connexion a échoué. Vérifiez votre réseau, puis réessayez.";
 const FormContext = createContext<ActionState>(undefined);
 
+/** Faux tant que la page n'a pas fini de charger son JavaScript. */
+const useReady = () =>
+  useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+
 /**
  * Formulaire relié à une Server Action. L'envoi passe par onSubmit, car React
  * vide les champs après un `action`, même quand il faut corriger une erreur.
+ * Avant la fin du chargement, le bouton est inactif; `method="post"` garantit en
+ * plus qu'un envoi par le navigateur ne mette jamais le mot de passe dans l'URL.
  */
 export function Form({
   action,
@@ -40,6 +51,7 @@ export function Form({
 }) {
   const [state, setState] = useState<ActionState>();
   const [pending, startTransition] = useTransition();
+  const ready = useReady();
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -72,13 +84,13 @@ export function Form({
 
   return (
     <FormContext value={state}>
-      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form method="post" noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         {children}
         <div aria-live="polite" className="empty:hidden">
           {state?.error && !state.field && <Notice tone="alert">{state.error}</Notice>}
           {state?.success && <Notice>{state.success}</Notice>}
         </div>
-        <button type="submit" disabled={pending} className={secondary ? secondaryButton : primaryButton}>
+        <button type="submit" disabled={pending || !ready} className={secondary ? secondaryButton : primaryButton}>
           {pending ? "Un instant…" : submit}
         </button>
       </form>
