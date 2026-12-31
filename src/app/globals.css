@@ -1,26 +1,44 @@
 @import "tailwindcss";
 
+/* Palette unique du site. Le rouge sert aux urgences, aux erreurs et aux refus
+   de SMS; le jaune à « En cours ». Chaque paire texte/fond dépasse 4,5:1. */
 :root {
+  color-scheme: light;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #16192b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-primary: #1f3fbf;
+  --color-primary-dark: #142a80;
+  --color-primary-soft: #e6eaff;
+  --color-muted: #4a4f66;
+  --color-line: #d9dbe6;
+  --color-edge: #6b7089;
+  --color-urgent: #b3261e;
+  --color-urgent-soft: #fdeae7;
+  --color-progress: #ffd35c;
+  --color-done: #e3e4ea;
+  --font-sans: var(--font-schibsted);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Anneau blanc puis foncé : visible sur fond clair comme sur fond bleu. */
+:focus-visible {
+  outline: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
