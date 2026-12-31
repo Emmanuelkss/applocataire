@@ -13,7 +13,7 @@ async function SimulationBanner() {
         <strong>Simulation :</strong> aucun SMS réel
       </p>
       {process.env.NODE_ENV === "development" && (
-        // Page de la branche integration/brayan, servie en développement seulement.
+        // Page servie en développement seulement.
         <a href="/simulateur" className={`${textLink} text-foreground underline`}>
           Simulateur
         </a>

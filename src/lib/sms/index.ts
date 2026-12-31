@@ -32,7 +32,11 @@ export function createSmsDeps(overrides: Partial<SmsDeps> = {}): SmsDeps {
     sender:
       overrides.sender ??
       (simulation ? simulatedSender : createTwilioSender(...twilioCredentials())),
-    media: overrides.media ?? createTwilioMediaFetcher(...twilioCredentials()),
+    // Clés lues au téléchargement seulement : répondre à un locataire en
+    // simulation ne demande pas de compte Twilio.
+    media: overrides.media ?? {
+      fetch: async (url) => createTwilioMediaFetcher(...twilioCredentials()).fetch(url),
+    },
     baseUrl: overrides.baseUrl ?? requireEnv("APP_BASE_URL").replace(/\/+$/, ""),
   };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
+import { toE164 } from "@/lib/sms/phone";
 import { envoyerSms } from "./actions";
 import { reduirePhoto } from "./reduire-photo";
 import ChampPhoto from "./champ-photo";
@@ -10,10 +11,15 @@ const styleChamp =
   "rounded-lg border border-foreground/30 bg-background px-3 py-2 text-base [&:user-invalid]:border-red-500";
 
 type Message = {
+  fil: string;
   auteur: "locataire" | "systeme";
   texte: string;
   photo?: string;
 };
+
+/** Une conversation par paire de numéros, peu importe comment ils sont écrits. */
+const filDe = (locataire: string, proprietaire: string) =>
+  `${toE164(locataire) ?? locataire}>${toE164(proprietaire) ?? proprietaire}`;
 
 const aucuneReponse = "(Aucune réponse envoyée)";
 
@@ -24,6 +30,8 @@ export default function Conversation() {
   const [erreur, setErreur] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [enCours, setEnCours] = useState(false);
+
+  const filAffiche = filDe(locataire, proprietaire);
 
   function choisirScenario(scenario: Scenario) {
     setLocataire(scenario.locataire);
@@ -73,8 +81,8 @@ export default function Conversation() {
 
       setMessages([
         ...messages,
-        { auteur: "locataire", texte: texte.trim(), photo },
-        { auteur: "systeme", texte: resultat.reponse ?? aucuneReponse },
+        { fil: filAffiche, auteur: "locataire", texte: texte.trim(), photo },
+        { fil: filAffiche, auteur: "systeme", texte: resultat.reponse ?? aucuneReponse },
       ]);
       setTexte("");
     } catch {
@@ -163,7 +171,7 @@ export default function Conversation() {
       </form>
 
       <section aria-label="Conversation" className="flex flex-col gap-3">
-        {messages.map((message, index) => (
+        {messages.filter(({ fil }) => fil === filAffiche).map((message, index) => (
           <p
             key={index}
             className={`max-w-[80%] whitespace-pre-wrap wrap-break-word rounded-2xl px-4 py-2 ${

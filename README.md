@@ -20,8 +20,8 @@ cp .env.example .env.local
 npm run dev
 ```
 
-L'application est servie sur http://localhost:3000. La page d'accueil actuelle
-fonctionne sans remplir `.env.local`.
+L'application est servie sur http://localhost:3000. Les écrans demandent un
+projet Supabase : voir [Préparer la base](#préparer-la-base).
 
 ## Vérifications
 
@@ -36,7 +36,8 @@ npm run build
 
 Le backend est en place : schéma et RLS ([supabase/README.md](supabase/README.md)),
 webhook Twilio et routes API ([docs/contrats.md](docs/contrats.md)). Le simulateur
-SMS est décrit ci-dessous. Les écrans arrivent par la branche de Composure.
+SMS est décrit ci-dessous, et les écrans du propriétaire dans
+[docs/frontend.md](docs/frontend.md).
 
 | Personne          | Branche              | Périmètre                                        |
 | ----------------- | -------------------- | ------------------------------------------------ |
