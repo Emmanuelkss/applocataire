@@ -2,6 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import { envoyerSms } from "./actions";
+import { reduirePhoto } from "./reduire-photo";
 import ChampPhoto from "./champ-photo";
 import { numeroProprietaire, scenarios, type Scenario } from "./scenarios";
 
@@ -31,7 +32,7 @@ export default function Conversation() {
     setErreur("");
   }
 
-  async function envoyer(event: SubmitEvent<HTMLFormElement>) {
+    async function envoyer(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (enCours) return;
 
@@ -41,20 +42,34 @@ export default function Conversation() {
     }
 
     const fichier = new FormData(event.currentTarget).get("photo");
+    const choisie =
+      fichier instanceof File && fichier.size > 0 ? fichier : undefined;
 
     setErreur("");
     setEnCours(true);
     try {
-      const resultat = await envoyerSms(locataire, proprietaire, texte.trim());
+      let reduite: File | undefined;
+      if (choisie) {
+        try {
+          reduite = await reduirePhoto(choisie);
+        } catch {
+          setErreur("Cette photo ne peut pas être lue. Essaie un JPG ou un PNG.");
+          return;
+        }
+      }
+
+      const resultat = await envoyerSms(
+        locataire,
+        proprietaire,
+        texte.trim(),
+        reduite,
+      );
       if ("erreur" in resultat) {
         setErreur(resultat.erreur);
         return;
       }
 
-      const photo =
-        fichier instanceof File && fichier.size > 0
-          ? URL.createObjectURL(fichier)
-          : undefined;
+      const photo = reduite ? URL.createObjectURL(reduite) : undefined;
 
       setMessages([
         ...messages,

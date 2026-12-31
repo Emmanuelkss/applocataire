@@ -10,6 +10,7 @@ export async function envoyerSms(
   locataire: string,
   proprietaire: string,
   texte: string,
+  photo?: File,
 ): Promise<Resultat> {
   if (
     process.env.NODE_ENV !== "development" ||
@@ -24,22 +25,31 @@ export async function envoyerSms(
     return { erreur: "Un des numéros n'est pas valide." };
   }
 
+  const messageSid = `SIM${crypto.randomUUID()}`;
+  const urlPhoto = `simulateur:${messageSid}`;
+
   try {
     const deps = createSmsDeps({
       media: {
-        async fetch() {
-          throw new Error("Les photos ne sont pas encore branchées.");
+        async fetch(url) {
+          if (!photo || url !== urlPhoto) {
+            throw new Error("Cette photo n'est plus disponible.");
+          }
+          return {
+            data: new Uint8Array(await photo.arrayBuffer()),
+            contentType: photo.type,
+          };
         },
       },
     });
 
     const { reply } = await handleInboundSms(
       {
-        messageSid: `SIM${crypto.randomUUID()}`,
+        messageSid,
         from,
         to,
         body: texte,
-        media: [],
+        media: photo ? [{ url: urlPhoto, contentType: photo.type }] : [],
       },
       deps,
     );
