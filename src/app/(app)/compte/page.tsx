@@ -18,7 +18,7 @@ export default async function AccountPage() {
 
   return (
     <>
-      <PageHeader title="Compte" />
+      <PageHeader title="Compte" back={{ href: "/", label: "Accueil" }} />
       <PageBody narrow>
         <div className="flex flex-col gap-1 rounded-2xl bg-primary-soft p-4">
           <h2 className="font-semibold">Numéro à donner à vos locataires</h2>

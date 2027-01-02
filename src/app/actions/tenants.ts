@@ -25,8 +25,15 @@ function readTenant(data: FormData) {
   return { tenant: { full_name, phone, unit_id } };
 }
 
-/** Crée un locataire. Avec un message « À classer », le rattache aussitôt. */
-export async function createTenant(messageId: string | null, data: FormData): Promise<ActionState> {
+/**
+ * Crée un locataire. Avec un message « À classer », le rattache aussitôt.
+ * `fromBuildings` ramène à la liste des immeubles, d'où le formulaire a été ouvert.
+ */
+export async function createTenant(
+  messageId: string | null,
+  fromBuildings: boolean,
+  data: FormData,
+): Promise<ActionState> {
   await requireOwnerId();
   const read = readTenant(data);
   if ("invalid" in read) return read.invalid;
@@ -37,7 +44,7 @@ export async function createTenant(messageId: string | null, data: FormData): Pr
   const failure = writeError(created, PHONE_TAKEN);
   if (failure) return failure;
   refreshAll();
-  if (!messageId) redirect("/immeubles");
+  if (!messageId) redirect(fromBuildings ? "/immeubles" : "/locataires");
 
   const { data: requestId, error } = await supabase.rpc("classify_message", {
     p_unclassified_id: messageId,

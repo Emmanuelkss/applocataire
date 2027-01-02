@@ -31,7 +31,13 @@ export default async function NewTenantPage({ searchParams }: PageProps<"/locata
     <>
       <PageHeader
         title="Nouveau locataire"
-        back={message ? { href: "/a-classer", label: "À classer" } : { href: "/immeubles", label: "Immeubles" }}
+        back={
+          message
+            ? { href: "/a-classer", label: "À classer" }
+            : unitId
+              ? { href: "/immeubles", label: "Immeubles" }
+              : { href: "/locataires", label: "Locataires" }
+        }
       />
       <PageBody narrow>
         {message?.body && (

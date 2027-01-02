@@ -12,7 +12,8 @@ de démonstration : tout vient de Supabase, avec la session du propriétaire et 
 | `/` | Urgences, messages à classer, demandes récentes, dépenses de l'année |
 | `/demandes`, `/demandes/{id}` | Liste filtrée, puis conversation, statut, notes, reçus et historique |
 | `/a-classer` | Relier un message à un locataire, en créer un, ou archiver |
-| `/immeubles`, `/immeubles/{id}`, `/locataires/{id}` | Immeubles, logements, locataires et refus des SMS |
+| `/immeubles`, `/immeubles/{id}` | Immeubles, logements et leurs locataires |
+| `/locataires`, `/locataires/nouveau`, `/locataires/{id}` | Noms, numéros, logements et refus des SMS; ajout, modification et départ |
 | `/recus`, `/recus/{id}` | Reçus filtrés par année et immeuble |
 | `/recus/export?annee=2026&immeuble={id}` | CSV pour Excel (point-virgule, virgule décimale) |
 | `/compte` | Nom, cellulaire de notification, déconnexion |

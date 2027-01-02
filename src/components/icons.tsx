@@ -4,6 +4,7 @@ const PATHS = {
   building: "M5 21V4h9v17M14 10h5v11M3 21h18M8 8h3M8 12h3M8 16h3",
   receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
   user: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6",
+  users: "M9 12a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 010 7M18 15.5c2.5.7 4 2.5 4 5.5",
   back: "M15 5l-7 7 7 7",
   next: "M9 5l7 7-7 7",
   warning: "M12 4l9 16H3zM12 10v4M12 17v.5",
