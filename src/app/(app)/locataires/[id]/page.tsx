@@ -27,7 +27,7 @@ export default async function TenantPage({ params }: PageProps<"/locataires/[id]
 
   return (
     <>
-      <PageHeader title={tenant.full_name} back={{ href: "/immeubles", label: "Immeubles" }} />
+      <PageHeader title={tenant.full_name} back={{ href: "/locataires", label: "Locataires" }} />
       <PageBody narrow>
         {optedOut && (
           <Notice tone="alert" icon="blocked">

@@ -54,7 +54,13 @@ export default async function DashboardPage() {
               : `${urgent.length} urgences à traiter`
         }
       >
-        <p>{open.length === 1 ? "1 demande ouverte" : `${open.length} demandes ouvertes`}</p>
+        <div className="flex items-center justify-between gap-3">
+          <p>{open.length === 1 ? "1 demande ouverte" : `${open.length} demandes ouvertes`}</p>
+          <Link href="/compte" className="inline-flex min-h-11 items-center gap-1 font-semibold hover:underline md:hidden">
+            <Icon name="user" />
+            Compte
+          </Link>
+        </div>
       </PageHeader>
       <PageBody>
         {!unwrap(owner).sms_number && (
